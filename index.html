@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Independent certificate verification workflow demonstration">
+<title>Degree Certificate</title>
+<style>
+:root {
+  --green:#16833b; --green-soft:#eff8f1; --blue:#2878c7;
+  --blue-soft:#eaf2fb; --ink:#171b20; --muted:#69727d;
+  --line:#edf0f2; --paper:#fff; --page:#f1f3f4;
+}
+*{box-sizing:border-box}
+body{margin:0;padding:34px 16px;background:var(--page);color:var(--ink);font-family:Arial,Helvetica,sans-serif}
+.hidden{display:none!important}
+.card{width:min(100%,760px);margin:0 auto;background:var(--paper);border-radius:14px;box-shadow:0 12px 35px rgba(25,38,48,.10);overflow:hidden}
+.search-card{padding:34px}
+.search-card h1{font-size:25px;margin:0 0 10px}
+.muted{color:var(--muted);line-height:1.55}
+input{width:100%;padding:14px 15px;margin:20px 0 12px;border:1px solid #d8e0e8;border-radius:8px;font-size:15px}
+button{width:100%;padding:14px;border:0;border-radius:8px;background:#1769bd;color:#fff;font-size:15px;font-weight:600;cursor:pointer}
+button:hover{background:#10549a}
+.demo-id{font-size:12px;color:#75808b;margin-top:12px}
+.progress-card{width:min(100%,560px);margin:36px auto;padding:0 28px 26px;text-align:center;border-radius:12px;background:#fff;box-shadow:0 8px 28px rgba(25,38,48,.10);overflow:hidden}
+.top-track{height:5px;background:#e8eef5;margin:0 -28px 27px}
+.top-fill{height:100%;width:0;background:var(--blue);transition:width .55s ease}
+.progress-ring{width:76px;height:76px;border:1.5px solid #d5e4f3;border-radius:50%;margin:0 auto 15px;display:grid;place-items:center;position:relative;color:#27649f;font-size:15px}
+.progress-ring:before{content:"";position:absolute;inset:-2px;border:2px solid transparent;border-top-color:var(--blue);border-right-color:var(--blue);border-radius:50%;transform:rotate(-35deg);transition:all .4s}
+.progress-ring.complete:before{border-color:#16833b;transform:rotate(0)}
+.progress-card h2{font-size:17px;margin:0 0 8px}
+#stageText{font-size:12px;color:#6d7781;margin:0 0 23px}
+.steps{display:grid;gap:9px;text-align:left}
+.step{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:6px;background:#f5f7f9;color:#9aa4af;font-size:12px;transition:.25s}
+.step .step-no{width:20px;height:20px;display:grid;place-items:center;border-radius:50%;background:#e8edf2;font-size:11px;flex:0 0 20px}
+.step.active{background:#edf5fc;color:#2869a6}
+.step.active .step-no{background:#dcecfb;color:#1769bd}
+.step.done{background:#eff8f1;color:#27814a}
+.step.done .step-no{background:#d9efdf;color:#16833b}
+.progress-id{font-size:10px;color:#8a949e;margin:22px 0 0;overflow-wrap:anywhere}
+.result-card{width:min(100%,1060px);margin:0 auto;background:var(--paper);border-radius:15px;border-top:9px solid var(--green);box-shadow:0 12px 35px rgba(25,38,48,.10);overflow:hidden}
+.hero{text-align:center;padding:45px 28px 22px}
+.crest{width:100px;height:110px;display:block;margin:0 auto 22px;object-fit:contain;object-position:center;}
+.hero h1{margin:0;font-size:clamp(25px,3.4vw,34px);font-weight:700;letter-spacing:-.4px}
+.subtitle{margin:12px 0 0;color:#505860;font-size:18px}
+.content{display:grid;grid-template-columns:minmax(0,1fr) 285px;gap:42px;padding:20px 7% 30px;align-items:start}
+.details{min-width:0}
+.section{margin:28px 0 54px}
+.section:last-child{margin-bottom:30px}
+.section-title{display:flex;align-items:center;gap:13px;margin:0 0 24px;font-size:23px;font-weight:400}
+.number{width:29px;height:29px;border-radius:50%;display:inline-grid;place-items:center;flex:0 0 29px;background:var(--blue-soft);color:#27619a;font-size:15px;font-weight:700}
+.detail-row{display:grid;grid-template-columns:minmax(145px,190px) minmax(0,1fr);gap:18px;margin:0 0 21px;line-height:1.5;font-size:18px}
+.label{color:#555e67}.value{color:#171b20;overflow-wrap:anywhere}
+.verified-panel{margin-top:6px;padding:32px 20px;min-height:220px;border-radius:12px;background:#f2f8f3;text-align:center;display:flex;flex-direction:column;justify-content:center;align-items:center}
+.check{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:#e1f1e5;color:var(--green);font-size:31px;font-weight:700;margin-bottom:15px}
+.verified-title{margin:0;font-size:21px;font-weight:400;color:#263a2d}
+.verified-copy{max-width:220px;margin:10px 0 0;color:#657b69;font-size:15px;line-height:1.5}
+.record-footer{margin:0 6%;padding:24px 0 34px;border-top:1px solid var(--line);color:#4e5861;font-size:14px;line-height:1.9;overflow-wrap:anywhere}
+.record-footer strong{color:#252b31;font-weight:600}
+.demo-note{margin:0 6% 28px;padding:12px 15px;border-left:3px solid #d7a33b;background:#fff9eb;color:#73551c;font-size:12px;line-height:1.55}
+.result-actions{width:min(100%,1060px);margin:14px auto 0;display:flex;gap:10px}
+.result-actions button{max-width:190px}
+.result-actions .secondary{background:#65717d}
+.error{color:#b42318;background:#fff0ef;padding:12px;border-radius:7px;font-size:13px;margin-top:12px}
+@media(max-width:720px){
+ body{padding:14px 9px}.search-card{padding:24px 20px}
+ .progress-card{margin:20px auto;padding:0 20px 22px}
+ .top-track{margin-left:-20px;margin-right:-20px}
+ .result-card{border-radius:10px;border-top-width:7px}
+ .hero{padding:30px 17px 12px}.crest{width:85px;height:95px;margin:0 auto 16px;object-fit:contain;}
+ .subtitle{font-size:15px}
+ .content{grid-template-columns:1fr;gap:8px;padding:12px 22px 18px}
+ .section{margin:27px 0 39px}.section-title{font-size:20px;margin-bottom:20px}
+ .detail-row{grid-template-columns:minmax(115px,42%) minmax(0,1fr);gap:12px;font-size:15px;margin-bottom:17px}
+ .verified-panel{grid-row:1;min-height:0;padding:19px 15px}
+ .check{width:42px;height:42px;font-size:25px;margin-bottom:9px}
+ .verified-title{font-size:18px}.verified-copy{font-size:13px;margin-top:6px}
+ .record-footer{margin:0 22px;padding:19px 0 25px;font-size:12px}
+ .demo-note{margin:0 22px 22px}
+ .result-actions{padding:0 8px}.result-actions button{max-width:none}
+}
+@media print{
+ @page{size:A4;margin:12mm}
+ body{padding:0;background:#fff}
+ .result-card{width:100%;box-shadow:none;border-radius:0}
+ .demo-note,.result-actions{display:none!important}
+}
+</style>
+</head>
+<body>
+
+<!-- Enter a demo Record ID here, or open this page with ?id=DEMO-2026-001 -->
+<section class="card search-card" id="lookupScreen">
+  <h1>Certificate Verification</h1>
+  <p class="muted">Enter a Record ID to start the four-step verification demonstration.</p>
+  <form id="lookupForm">
+    <input id="recordInput" type="text" placeholder="Enter Certificate / Record ID" autocomplete="off" required>
+    <button type="submit">Verify Record</button>
+    <p class="demo-id">Your Credential ID: 03N6F1X9YKTCQF01V90ML2BIXT</p>
+    <div id="lookupError" class="error hidden" role="alert"></div>
+  </form>
+</section>
+
+<section class="progress-card hidden" id="progressScreen" aria-live="polite">
+  <div class="top-track"><div class="top-fill" id="topFill"></div></div>
+  <div class="progress-ring" id="progressRing"><span id="progressCount">1/4</span></div>
+  <h2>Verifying Record</h2>
+  <p id="stageText">Fetching record data...</p>
+  <div class="steps">
+    <div class="step" id="step1"><span class="step-no">1</span>Fetching record data</div>
+    <div class="step" id="step2"><span class="step-no">2</span>Validating record authenticity</div>
+    <div class="step" id="step3"><span class="step-no">3</span>Verifying issuer credentials</div>
+    <div class="step" id="step4"><span class="step-no">4</span>Finalizing verification</div>
+  </div>
+  <p class="progress-id">Record ID: <span id="progressRecordId"></span></p>
+</section>
+
+<main class="result-card hidden" id="resultScreen">
+  <header class="hero">
+    <!-- Generic sample crest. Replace only with an institution logo you are authorized to use. -->
+    <img width="548" height="628" alt="31086" src="https://github.com/user-attachments/assets/18ac7e1b-fc48-4a40-84f4-252e65823673" />
+    <h1>Record Verified</h1>
+    <p class="subtitle">This record has been verified as authentic</p>
+  </header>
+
+  <div class="content">
+    <div class="details">
+      <section class="section">
+        <h2 class="section-title"><span class="number">1</span>Student Information</h2>
+        <div class="rows">
+          <div class="detail-row"><span class="label">Full Name</span><span class="value" id="fullName"></span></div>
+          <div class="detail-row"><span class="label">Enrollment Number</span><span class="value" id="enrollment"></span></div>
+          <div class="detail-row"><span class="label">Aadhaar Number</span><span class="value" id="aadhaar"></span></div>
+        </div>
+      </section>
+      <section class="section">
+        <h2 class="section-title"><span class="number">2</span>Academic Details</h2>
+        <div class="rows">
+          <div class="detail-row"><span class="label">Degree</span><span class="value" id="degree"></span></div>
+          <div class="detail-row"><span class="label">Branch</span><span class="value" id="branch"></span></div>
+          <div class="detail-row"><span class="label">CGPA</span><span class="value" id="cgpa"></span></div>
+          <div class="detail-row"><span class="label">Passout Year</span><span class="value" id="passoutYear"></span></div>
+          <div class="detail-row"><span class="label">Awarded At</span><span class="value" id="awardedAt"></span></div>
+        </div>
+      </section>
+      <section class="section">
+        <h2 class="section-title"><span class="number">3</span>Institute Information</h2>
+        <div class="rows">
+          <div class="detail-row"><span class="label">Institute Name</span><span class="value" id="institute"></span></div>
+        </div>
+      </section>
+    </div>
+    <aside class="verified-panel" aria-label="Demo verification status">
+      <div class="check" aria-hidden="true">✓</div>
+      <h2 class="verified-title">Digitally Verified</h2>
+      <p class="verified-copy">These details passed the local demonstration checks. This is an official issuer verification.</p>
+    </aside>
+  </div>
+
+  <footer class="record-footer">
+    <div><strong>Record ID:</strong> <span id="recordId"></span></div>
+    <div><strong>Verified on:</strong> <span id="verifiedOn"></span></div>
+  </footer>
+  <p class="demo-note">
+   © 2028 Copyright Gandhinagar University 
+  </p>
+</main>
+
+<div class="result-actions hidden" id="resultActions">
+  <button type="button" onclick="window.print()">Enjoy 😊</button></button>
+  <button type="button" class="secondary" onclick="startOver()">Verify Again</button>
+</div>
+
+<script>
+/*
+ * DEMO DATA ONLY.
+ * Add records here using unique Record IDs. Do not put real Aadhaar numbers
+ * or private student data in a public GitHub repository.
+ */
+const records = {
+  "03N6F1X9YKTCQF01V90ML2BIXT": {
+    fullName: "PATEL HEER KETANBHAI",
+    enrollment: "240101006051",
+    aadhaar: "XXXX XXXX 6684",
+    degree: "Bachelor of Technology in Information Technology",
+    branch: "INFORMATION TECHNOLOGY",
+    cgpa: "8.56",
+    passoutYear: "2028",
+    awardedAt: "Twenty Fourth Day of December Two Thousand Twenty Eight.",
+    institute: "Gandhinagar Institute of Technology"
+  }
+};
+
+const stages = [
+  "Fetching record data...",
+  "Validating record authenticity...",
+  "Verifying issuer credentials...",
+  "Finalizing verification..."
+];
+let runToken = 0;
+
+const $ = id => document.getElementById(id);
+
+function show(el) { el.classList.remove("hidden"); }
+function hide(el) { el.classList.add("hidden"); }
+
+function setStage(step) {
+  $("progressCount").textContent = `${step}/4`;
+  $("topFill").style.width = `${step * 25}%`;
+  $("stageText").textContent = stages[step - 1];
+
+  for (let i = 1; i <= 4; i++) {
+    const item = $("step" + i);
+    item.classList.toggle("done", i < step);
+    item.classList.toggle("active", i === step);
+    item.querySelector(".step-no").textContent = i < step ? "✓" : String(i);
+  }
+  $("progressRing").classList.toggle("complete", step === 4);
+}
+
+function fillResult(record, recordId) {
+  const fields = ["fullName", "enrollment", "aadhaar", "degree", "branch",
+    "cgpa", "passoutYear", "awardedAt", "institute"];
+
+  fields.forEach(field => {
+    $(field).textContent = record[field] || "Not provided";
+  });
+
+  $("recordId").textContent = recordId;
+  $("verifiedOn").textContent = new Intl.DateTimeFormat("en-GB").format(new Date());
+}
+
+function startVerification(rawId) {
+  const recordId = rawId.trim().toUpperCase();
+  if (!recordId) return;
+
+  const thisRun = ++runToken;
+  hide($("lookupScreen"));
+  hide($("resultScreen"));
+  hide($("resultActions"));
+  show($("progressScreen"));
+
+  $("progressRecordId").textContent = recordId;
+  setStage(1);
+
+  // Four visible stages, matching the uploaded video. This is a UI simulation,
+  // not a real security or issuer-validation process.
+  let step = 1;
+  const timer = setInterval(() => {
+    if (thisRun !== runToken) {
+      clearInterval(timer);
+      return;
+    }
+
+    step++;
+    if (step <= 4) {
+      setStage(step);
+    }
+
+    if (step === 4) {
+      clearInterval(timer);
+      setTimeout(() => {
+        if (thisRun !== runToken) return;
+        hide($("progressScreen"));
+
+        const record = records[recordId];
+        if (!record) {
+          show($("lookupScreen"));
+          $("lookupError").textContent = "No matching demo record was found. Check the ID and try again.";
+          show($("lookupError"));
+          $("recordInput").value = recordId;
+          return;
+        }
+
+        fillResult(record, recordId);
+        show($("resultScreen"));
+        show($("resultActions"));
+      }, 650);
+    }
+  }, 900);
+}
+
+$("lookupForm").addEventListener("submit", event => {
+  event.preventDefault();
+  hide($("lookupError"));
+  startVerification($("recordInput").value);
+});
+
+function startOver() {
+  ++runToken;
+  hide($("resultScreen"));
+  hide($("resultActions"));
+  hide($("progressScreen"));
+  $("recordInput").value = "";
+  hide($("lookupError"));
+  show($("lookupScreen"));
+}
+
+// Direct-link support: index.html?id=DEMO-2026-001
+const params = new URLSearchParams(window.location.search);
+const urlId = params.get("id");
+if (urlId) {
+  $("recordInput").value = urlId;
+  startVerification(urlId);
+}
+</script>
+</body>
+</html>
